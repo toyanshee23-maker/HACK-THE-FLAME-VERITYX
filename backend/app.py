@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import math
 import os
 import re
@@ -23,6 +24,7 @@ DB_PATH = Path(os.getenv("AGENT_SEARCH_DB", ROOT / "data" / "search.sqlite3"))
 FIXTURES_PATH = ROOT / "data" / "pages.json"
 FRONTEND_DIST = ROOT / "frontend" / "dist"
 TOKEN_RE = re.compile(r"[a-z0-9]+")
+LOGGER = logging.getLogger(__name__)
 
 app = FastAPI(title="Agent Search MVP", version="0.1.0")
 app.add_middleware(
@@ -170,13 +172,22 @@ def _tavily_search(query: str, limit: int) -> list[dict[str, Any]]:
         if not url:
             continue
         snippet = result.get("content", "")
+        markdown = _firecrawl_scrape_markdown(url)
+        content = markdown or snippet
         page = PageInput(
             url=url,
             title=result.get("title") or url,
             date=result.get("published_date") or "Unknown",
             trust_score=0.5,
             role="general",
-            sections=[{"id": "search-snippet", "title": "Search result snippet", "type": "text", "content": snippet}],
+            sections=[
+                {
+                    "id": "firecrawl-markdown" if markdown else "search-snippet",
+                    "title": "Page content" if markdown else "Search result snippet",
+                    "type": "text",
+                    "content": content,
+                }
+            ],
         )
         save_page(page)
         pages.append(
@@ -190,6 +201,54 @@ def _tavily_search(query: str, limit: int) -> list[dict[str, Any]]:
             }
         )
     return pages
+
+
+def _firecrawl_scrape_markdown(url: str) -> str | None:
+    api_key = os.getenv("FIRECRAWL_API_KEY")
+    if not api_key:
+        return None
+    payload = json.dumps(
+        {
+            "url": url,
+            "formats": [{"type": "markdown"}],
+            "timeout": 15000,
+        }
+    ).encode("utf-8")
+    request = urllib.request.Request(
+        "https://api.firecrawl.dev/v2/scrape",
+        data=payload,
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            result = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as error:
+        LOGGER.warning(
+            "Firecrawl scrape failed for %s (HTTP %s); using Tavily snippet.",
+            url,
+            error.code,
+        )
+        return None
+    except (urllib.error.URLError, TimeoutError, ValueError, UnicodeDecodeError) as error:
+        LOGGER.warning(
+            "Firecrawl scrape failed for %s (%s); using Tavily snippet.",
+            url,
+            type(error).__name__,
+        )
+        return None
+    if not isinstance(result, dict) or not result.get("success"):
+        LOGGER.warning("Firecrawl scrape failed for %s; using Tavily snippet.", url)
+        return None
+    data = result.get("data")
+    markdown = data.get("markdown") if isinstance(data, dict) else None
+    if not isinstance(markdown, str) or not markdown.strip():
+        LOGGER.warning("Firecrawl scrape returned no Markdown for %s; using Tavily snippet.", url)
+        return None
+    return markdown
 
 
 @app.on_event("startup")

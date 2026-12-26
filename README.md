@@ -11,7 +11,9 @@ Local-first search that returns ranked sources, a compact page outline, and only
 
 For frontend hot reload during development, use a second terminal to run `npm --prefix frontend run dev`, then open `http://127.0.0.1:5173`. Vite proxies `/api` requests to FastAPI.
 
-Fixture pages are loaded into `data/search.sqlite3` on first request. Set `AGENT_SEARCH_DB` to use another SQLite file. Set `TAVILY_API_KEY` to use Tavily search; without it, search uses only the bundled fixtures. Tavily results are stored as short snippets and flagged in inspection because full-page content is not fetched. The local fixture mode is fully usable offline.
+Fixture pages are loaded into `data/search.sqlite3` on first request. Set `AGENT_SEARCH_DB` to use another SQLite file. Set `TAVILY_API_KEY` to use Tavily search; without it, search uses only the bundled fixtures.
+
+Set `FIRECRAWL_API_KEY` to enable Firecrawl v2 page extraction for URLs discovered by Tavily. Firecrawl extracts Markdown for each Tavily result and stores it in the existing SQLite page structure. If the key is missing, Firecrawl fails, or scraping is unavailable, the original Tavily snippet is retained and search continues normally. The local fixture mode remains fully usable offline.
 
 ## API
 
