@@ -1,0 +1,71 @@
+[
+  {
+    "url": "https://fixture.local/research/solar-storage",
+    "title": "Grid battery storage outlook",
+    "date": "2025-11-18",
+    "trust_score": 0.94,
+    "role": "energy research",
+    "sections": [
+      {
+        "id": "key-finding",
+        "title": "Key finding",
+        "type": "text",
+        "content": "2025 installed 4-hour lithium-ion battery system cost: $203 per kilowatt-hour."
+      },
+      {
+        "id": "cost-table",
+        "title": "Installed cost by duration",
+        "type": "table",
+        "content": "2-hour: $248/kWh; 4-hour: $203/kWh; 8-hour: $326/kWh. Values are 2025 benchmark estimates."
+      },
+      {
+        "id": "method",
+        "title": "Methodology",
+        "type": "text",
+        "content": "Costs are project-level installed costs in US dollars. The benchmark excludes charging electricity and financing costs."
+      }
+    ]
+  },
+  {
+    "url": "https://fixture.local/standards/web-accessibility",
+    "title": "Web accessibility release checklist",
+    "date": "2026-03-03",
+    "trust_score": 0.89,
+    "role": "software engineering",
+    "sections": [
+      {
+        "id": "checklist",
+        "title": "Release checklist",
+        "type": "text",
+        "content": "Before release, verify keyboard navigation, visible focus, semantic headings, form labels, and text alternatives for meaningful images."
+      },
+      {
+        "id": "contrast-table",
+        "title": "Contrast thresholds",
+        "type": "table",
+        "content": "Normal text: 4.5:1 minimum; large text: 3:1 minimum; user-interface components: 3:1 minimum."
+      }
+    ]
+  },
+  {
+    "url": "https://fixture.local/guides/python-api-latency",
+    "title": "Reducing Python API latency",
+    "date": "2026-01-21",
+    "trust_score": 0.86,
+    "role": "software engineering",
+    "sections": [
+      {
+        "id": "recommendation",
+        "title": "Recommendation",
+        "type": "text",
+        "content": "Measure endpoint p95 latency before optimizing. Reuse HTTP connections and database connections, bound concurrent work, and cache only stable results."
+      },
+      {
+        "id": "latency-chart",
+        "title": "Example latency profile",
+        "type": "chart",
+        "content": "Example p50: 42 ms; p95: 180 ms; p99: 410 ms. These are illustrative values, not a production benchmark."
+      }
+    ]
+  }
+]
